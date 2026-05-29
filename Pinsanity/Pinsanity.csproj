@@ -1,0 +1,120 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Pinsanity.csproj
+
+  If you're reading this: hello. You've gone further than most.
+  Don't miss the "IMPORTANT" comments below.
+  
+  LangVersion 12.0 on net48 is intentional: .NET Framework 4.8 is required
+  by Valheim, but C# 12 syntax is still available.
+  
+  AllowUnsafeBlocks is True despite there being no unsafe blocks anywhere
+  in this codebase... probably inherited from a template. Too tired to check.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Pinsanity</RootNamespace>
+    <AssemblyName>Pinsanity</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      IMPORTANT: Update HintPaths below to match your Valheim installation.
+      
+      Default Steam path is usually:
+        C:\Program Files (x86)\Steam\steamapps\common\Valheim\
+      
+      The ones currently here point to files on my computer.
+      My drive is F:. "F" is for Fast. Yours is probably different.
+    -->
+
+    <!-- Harmony Reference -->
+    <Reference Include="0Harmony20">
+      <HintPath>F:\SteamLibrary\steamapps\common\Valheim\BepInEx\core\0Harmony20.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+
+    <!-- BepInEx Reference -->
+    <Reference Include="BepInEx">
+      <HintPath>F:\SteamLibrary\steamapps\common\Valheim\BepInEx\core\BepInEx.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+
+    <!-- Valheim Core References -->
+    <Reference Include="assembly_valheim">
+      <HintPath>F:\SteamLibrary\steamapps\common\Valheim\valheim_Data\Managed\assembly_valheim.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="assembly_utils">
+      <HintPath>F:\SteamLibrary\steamapps\common\Valheim\valheim_Data\Managed\assembly_utils.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="assembly_guiutils">
+      <HintPath>F:\SteamLibrary\steamapps\common\Valheim\valheim_Data\Managed\assembly_guiutils.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Splatform">
+      <HintPath>F:\SteamLibrary\steamapps\common\Valheim\valheim_Data\Managed\Splatform.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+
+    <!-- Unity References -->
+    <Reference Include="UnityEngine">
+      <HintPath>F:\SteamLibrary\steamapps\common\Valheim\valheim_Data\Managed\UnityEngine.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>F:\SteamLibrary\steamapps\common\Valheim\valheim_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.ImageConversionModule">
+      <HintPath>F:\SteamLibrary\steamapps\common\Valheim\valheim_Data\Managed\UnityEngine.ImageConversionModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>F:\SteamLibrary\steamapps\common\Valheim\valheim_Data\Managed\UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>F:\SteamLibrary\steamapps\common\Valheim\valheim_Data\Managed\UnityEngine.InputLegacyModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.PhysicsModule">
+      <HintPath>F:\SteamLibrary\steamapps\common\Valheim\valheim_Data\Managed\UnityEngine.PhysicsModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>F:\SteamLibrary\steamapps\common\Valheim\valheim_Data\Managed\UnityEngine.TextRenderingModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.TextMeshPro">
+      <HintPath>F:\SteamLibrary\steamapps\common\Valheim\valheim_Data\Managed\Unity.TextMeshPro.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!--
+    The post-build target deletes any existing mod DLLs and copies the new one
+    with a timestamp appended. Now you can never accidentally run yesterday's
+    build. This has saved more debugging sessions than I'd like to admit.
+  -->
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <PropertyGroup>
+      <ModVersion>1.0.0</ModVersion>
+      <TimeStamp>$([System.DateTime]::Now.ToString("yyyyMMdd-HHmmss"))</TimeStamp>
+      <!-- IMPORTANT: edit this path to your BepInEx plugins folder -->
+      <ModFolder>F:\SteamLibrary\steamapps\common\Valheim\BepInEx\plugins</ModFolder>
+    </PropertyGroup>
+
+    <!-- On compile: first, delete any existing DLLs with our assembly name from the existing plugins folder -->
+    <Exec Command="del /Q &quot;$(ModFolder)\$(AssemblyName)*.dll&quot;" ContinueOnError="true" />
+
+    <!-- Then, copy the new DLL to the existing plugins folder -->
+    <Exec Command="copy &quot;$(TargetPath)&quot; &quot;$(ModFolder)\$(AssemblyName)-$(ModVersion)-$(TimeStamp).dll&quot;" />
+  </Target>
+
+</Project>
