@@ -551,17 +551,6 @@ namespace Pinsanity
         }
         
         /// <summary>
-        /// Blocks Minimap.OnMapRightClick() while the GUI window is open.
-        /// Prevents the player from removing or interacting with map pins
-        /// on the minimap while the GUI window is on screen.
-        /// </summary>
-        [HarmonyPatch(typeof(Minimap), nameof(Minimap.OnMapRightClick))]
-        private static class Minimap_OnMapRightClick_Patch
-        {
-            private static bool Prefix() => !IsMinimapBlocked();
-        }
-        
-        /// <summary>
         /// Blocks Minimap.OnMapDblClick() while the GUI window is open.
         /// Prevents the player from placing new pins on the minimap
         /// while the GUI window is on screen.
