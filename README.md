@@ -156,7 +156,6 @@ The patched methods are:
 - ZInput.GetKeyDown
 - Minimap.Update
 - Minimap.OnMapLeftClick
-- Minimap.OnMapRightClick
 - Minimap.OnMapDblClick
 - Minimap.SelectIcon
 - Minimap.ToggleIconFilter
